@@ -1,0 +1,1 @@
+# Parallel-Heat-Diffusion-Using-OpenMP
