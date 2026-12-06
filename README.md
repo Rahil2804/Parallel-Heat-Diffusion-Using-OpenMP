@@ -1,7 +1,5 @@
 # Performance Analysis of Parallel Heat Diffusion Using OpenMP
 
-CSCI 4060U – Massively Parallel Programming  
-Group members: Yoosuf Mohamed Kamal and Rahil Haque
 
 ## Overview
 
