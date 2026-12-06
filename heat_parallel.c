@@ -4,7 +4,7 @@
 #include <math.h>
 #include <omp.h>
 
-// Each time step reads current and writes next. Boundaries remain at 0.
+// Simulates heat transfer using two separate parallel regions.
 void simulate_separate(double **current, double **next, int N, int steps) {
     double *a = *current, *b = *next;
 
@@ -18,13 +18,13 @@ void simulate_separate(double **current, double **next, int N, int steps) {
                     a[idx - 1] + a[idx + 1] - 4.0 * a[idx]);
             }
         }
-        // The parallel for has ended, so all threads finished before the swap.
         double *temp = a; a = b; b = temp;
     }
     *current = a;
     *next = b;
 }
 
+// Simulates heat transfer using one continuous parallel region.
 void simulate_continuous(double **current, double **next, int N, int steps) {
     double *a = *current, *b = *next;
 
@@ -40,20 +40,17 @@ void simulate_continuous(double **current, double **next, int N, int steps) {
                         a[idx - 1] + a[idx + 1] - 4.0 * a[idx]);
                 }
             }
-            // The omp for's implicit barrier finishes all grid updates.
             #pragma omp single
             {
                 double *temp = a; a = b; b = temp;
             }
-            // The single's implicit barrier finishes the swap before the next step.
         }
     }
     *current = a;
     *next = b;
 }
 
-// Optional verification: compute the same simulation sequentially, then
-// compare every final cell against the parallel result.
+// Checks whether the parallel simulation produces the correct results.
 int verify(double *result, int N, int steps) {
     size_t cells = (size_t)N * N;
     double *a = calloc(cells, sizeof(double));
